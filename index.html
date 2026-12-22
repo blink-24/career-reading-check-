@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>진로 독서 확인</title>
+<meta name="robots" content="noindex">
+<meta name="claude:search" content="학생이 진로 독서에서 인상 깊은 구절을 고르고 그 쪽 사진, 쪽수, 장면 설명, 진로와 이어지는 글을 제출하는 화면이에요. 학번과 확인 코드로 내 제출 결과도 볼 수 있어요. 독서 인증 폼과 비슷해요.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="kicker" id="classLabel"></p>
+    <h1>진로 독서 확인</h1>
+    <p class="sub">책에서 인상 깊은 구절 하나를 고르고, 그 쪽 사진과 함께 진로와 이어지는 생각을 남겨 주세요.</p>
+  </div>
+</header>
+<div class="banner demo" id="demoBanner" hidden><div class="wrap">체험 모드예요. 아무것도 저장되지 않아요. 체험용 확인 코드는 1234예요.</div></div>
+<div class="banner closed" id="closedBanner" hidden><div class="wrap">지금은 제출을 받지 않아요. 선생님께 문의하세요.</div></div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabSubmit" aria-selected="true">제출하기</button>
+    <button type="button" role="tab" id="tabMine" aria-selected="false">내 제출 확인</button>
+  </div>
+
+  <section id="submitView">
+    <form id="form" novalidate>
+      <ul class="rules">
+        <li>책 한 권마다 한 번씩 제출해요. 여러 권이면 제출 뒤 '다른 책 제출하기'를 눌러요.</li>
+        <li>이름은 쓰지 않아요. 학번과 선생님께 받은 확인 코드만 써요.</li>
+        <li>선생님이 몇 명을 무작위로 골라 책 내용을 짧게 물어볼 수 있어요.</li>
+      </ul>
+      <fieldset>
+        <legend>1. 학번과 책 정보</legend>
+        <div class="row">
+          <div class="f"><label for="id">학번</label><input type="text" id="id" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="예: 20101"></div>
+          <div class="f code-only"><label for="code">확인 코드 <span class="hint">선생님께 받은 4자리</span></label><input type="text" id="code" inputmode="numeric" maxlength="10" autocomplete="off"></div>
+        </div>
+        <div class="f"><label for="title">책 제목</label><input type="text" id="title" maxlength="120" autocomplete="off"></div>
+        <div class="row">
+          <div class="f"><label for="author">저자</label><input type="text" id="author" maxlength="80" autocomplete="off"></div>
+          <div class="f"><label for="publisher">출판사</label><input type="text" id="publisher" maxlength="80" autocomplete="off"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. 인상 깊은 구절과 쪽 사진</legend>
+        <div class="row"><div class="f"><label for="page">쪽수</label><input type="number" id="page" min="1" max="3000" inputmode="numeric"></div></div>
+        <div class="f">
+          <label for="quote">구절 <span class="hint">책에 있는 문장을 한 글자도 바꾸지 말고 그대로 옮겨 써요.</span></label>
+          <textarea id="quote" maxlength="600" style="min-height:80px"></textarea>
+          <div class="count" data-for="quote" data-min="quote"></div>
+        </div>
+        <div class="f">
+          <label for="photo">쪽 사진 <span class="hint">구절이 있는 쪽을 펼쳐 학번을 적은 쪽지를 옆에 두고 찍어요. 얼굴은 나오지 않게 해요. 전자책이면 그 화면을 캡처해요.</span></label>
+          <div class="photo"><input type="file" id="photo" accept="image/*"><img id="preview" alt="올린 사진 미리보기" hidden></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. 장면 설명</legend>
+        <div class="f">
+          <label for="scene">이 구절은 어떤 장면에서 나왔나요? <span class="hint">구절 앞뒤에 어떤 내용이 있었는지 자기 말로 써요.</span></label>
+          <textarea id="scene" maxlength="1500"></textarea>
+          <div class="count" data-for="scene" data-min="scene"></div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>4. 진로 연결</legend>
+        <div class="f">
+          <label for="career">이 구절이 내 진로와 어떻게 이어지나요? <span class="hint">구절에서 얻은 생각, 그 생각이 내가 하고 싶은 일이나 공부와 이어지는 이유를 써요.</span></label>
+          <textarea id="career" maxlength="2000" style="min-height:150px"></textarea>
+          <div class="count" data-for="career" data-min="career"></div>
+        </div>
+      </fieldset>
+
+      <button class="btn" id="submit" type="submit">제출하기</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="done" id="done" hidden>
+      <h2>제출했어요</h2>
+      <p id="doneText"></p>
+      <p style="color:var(--soft);font-size:14px">선생님이 확인하면 [내 제출 확인]에 결과가 보여요. 보완 요청을 받으면 고쳐서 다시 제출해요.</p>
+      <div class="btns"><button class="btn" id="again" type="button">다른 책 제출하기</button><button class="btn alt" id="toMine" type="button">내 제출 확인</button></div>
+    </div>
+  </section>
+
+  <section id="mineView" hidden>
+    <form id="mineForm" novalidate>
+      <div class="row">
+        <div class="f"><label for="mId">학번</label><input type="text" id="mId" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+        <div class="f code-only"><label for="mCode">확인 코드</label><input type="text" id="mCode" inputmode="numeric" maxlength="10" autocomplete="off"></div>
+      </div>
+      <button class="btn" type="submit" id="mineBtn">확인하기</button>
+      <p class="msg" id="mMsg" role="status" aria-live="polite"></p>
+    </form>
+    <ul class="mine" id="mineList"></ul>
+  </section>
+</main>
+<footer class="wrap">학번과 제출 내용만 선생님의 구글 시트에 저장돼요. 사진은 선생님만 볼 수 있어요.</footer>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/student.js"></script>
+</body>
+</html>
