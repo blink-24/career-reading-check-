@@ -15,7 +15,7 @@
 const TOKEN = 'rc-ult39id6byor';
 
 // 웹앱 주소를 브라우저로 열면 보이는 버전 표시(배포가 최신인지 확인용)
-const VERSION = '2026-12-23b';
+const VERSION = '2026-12-23c';
 
 const SH_SUB = '제출', SH_ROSTER = '학생', SH_SET = '설정';
 const FOLDER_NAME = '진로독서_확인_사진';
@@ -43,12 +43,19 @@ const QUESTIONS = [
 /** 처음 한 번 실행: 탭 세 개와 사진 폴더를 만들고 교사 암호를 정합니다. */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone('Asia/Seoul'); // 제출 시각을 한국 시간으로 기록
+  // 새 시트의 빈 기본 탭(시트1)이 있으면 '제출' 탭으로 바꿔 씀
+  if (!ss.getSheetByName(SH_SUB)) {
+    const blank = ss.getSheets().find(x => /^(시트|Sheet)1$/.test(x.getName()) && x.getLastRow() === 0);
+    if (blank) blank.setName(SH_SUB);
+  }
   const sub = ss.getSheetByName(SH_SUB) || ss.insertSheet(SH_SUB);
   if (sub.getLastRow() === 0) {
     sub.getRange(1, 1, 1, SUB_HEAD.length).setValues([SUB_HEAD]).setFontWeight('bold').setBackground('#e6f5c8');
     sub.setFrozenRows(1);
     const n = sub.getMaxRows() - 1;
     sub.getRange(2, COL['제출 시각'], n, 1).setNumberFormat('yyyy-mm-dd hh:mm');
+    sub.getRange(2, COL['학번'], n, 1).setNumberFormat('@');
     sub.getRange(2, COL['판정'], n, 1).setDataValidation(
       SpreadsheetApp.newDataValidation().requireValueInList(VERDICTS, true).setAllowInvalid(false).build());
     sub.getRange(2, COL['구절'], n, 3).setWrap(true).setVerticalAlignment('top');
@@ -79,7 +86,7 @@ function setup() {
     set.setColumnWidth(3, 420);
   }
   folder_();
-  console.log('준비 끝. [설정] 탭의 교사 암호: ' + settings_().pass);
+  console.log('준비 끝. 교사 암호는 [설정] 탭 B2에 있어요. 다음: [학생] 탭 A열에 학번을 적고 메뉴 [진로 독서 → 확인 코드 채우기]');
 }
 
 function onOpen() {
@@ -324,7 +331,7 @@ function teacherSetOpen_(p) {
 function rowsOf_(sh) {
   const n = sh.getLastRow() - 1;
   if (n < 1) return [];
-  const tz = Session.getScriptTimeZone();
+  const tz = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
   return sh.getRange(2, 1, n, SUB_HEAD.length).getValues().map((r, i) => ({
     row: i + 2, sid: String(r[0]),
     at: r[1] instanceof Date ? Utilities.formatDate(r[1], tz, 'MM-dd HH:mm') : String(r[1]),
