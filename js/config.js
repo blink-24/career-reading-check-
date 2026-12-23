@@ -4,7 +4,7 @@
 window.RC_CONFIG = {
   // google-apps-script/Code.gs 를 웹 앱으로 배포한 뒤 받은 주소(…/exec)를 넣으세요.
   // 비워 두면 '체험 모드'로 열려서 화면만 써 볼 수 있고, 아무것도 저장되지 않습니다.
-  WEBAPP_URL: '',
+  WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwyg-2ZfXsEprloOlCruP2Qs1TGnSEVf9IAUhVTxRoPIZbOzj_8JuWIw5N7UIHnqmUNVw/exec',
 
   // Code.gs 의 TOKEN 과 같은 값. 화면 코드에 보이므로 비밀번호가 아니라 엉뚱한 요청을 거르는 표식입니다.
   TOKEN: 'rc-ult39id6byor',
